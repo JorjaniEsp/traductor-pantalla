@@ -17,7 +17,7 @@ async function cargar() {
   $("al-soltar").checked = a.config.traducir_al_soltar;
   $("inicio").checked = a.inicio;
   $("guardadas").textContent = a.guardadas
-    ? `${a.guardadas} en esta computadora. Salen al instante, sin gastar cuota`
+    ? `${a.guardadas}, solo en esta computadora`
     : "Ninguna todavía";
   $("borrar").disabled = !a.guardadas;
   $("a-pantalla").textContent = a.config.atajo_pantalla;

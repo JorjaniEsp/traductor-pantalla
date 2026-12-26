@@ -157,4 +157,6 @@ async function medir() {
   midiendo = false;
 }
 new ResizeObserver(medir).observe($("tarjeta"));
-listen("medir", medir);
+// Oculta, la ventana todavía no tiene su ancho real: el campo se mide otra vez al mostrarla.
+listen("medir", () => { medirEntrada(); medir(); });
+addEventListener("resize", medirEntrada);
