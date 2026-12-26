@@ -1,6 +1,12 @@
 # Traductor de Pantalla
 
-Traduce cualquier texto que se vea en la pantalla de Windows, o el que escribás. Hecho en Rust con Tauri; el reconocimiento y la traducción los hace Gemini en una sola llamada.
+Traduce al español cualquier texto que se vea en Windows, y respeta el código. Pensado para leer documentación, JavaDoc y mensajes de error en inglés sin salir de lo que estás haciendo.
+
+Está hecho en Rust con Tauri. La lectura de la imagen y la traducción las hace Gemini en una sola llamada.
+
+| Una palabra | Documentación y código |
+|---|---|
+| ![Tarjeta de la palabra deprecated con su traducción, uso en programación y ejemplo](docs/palabra.png) | ![Traducción con palabras de código resaltadas y un bloque de Java con colores](docs/codigo.png) |
 
 ## Uso
 
@@ -25,16 +31,16 @@ La app vive junto al reloj. Ahí están los ajustes, el inicio con Windows y la 
 
 ### Descargar el .exe
 
-1. En GitHub, abrí **Actions** y entrá a la última ejecución con check verde.
-2. En **Artifacts**, descargá `traductor-pantalla-windows` y descomprimilo.
+1. Con tu cuenta de GitHub, abrí las [compilaciones de main](https://github.com/JorjaniEsp/traductor-pantalla/actions/workflows/compilar.yml?query=branch%3Amain) y entrá a la más reciente con check verde.
+2. Abajo, en **Artifacts**, descargá `traductor-pantalla-windows` y descomprimilo.
 3. Poné el `.exe` en una carpeta fija y abrilo desde ahí, no desde el zip. Como no está firmado, Windows puede mostrar un aviso.
 
 ### Compilarlo
 
-Hacen falta [Rust](https://rustup.rs) y las Build Tools de Visual Studio con C++.
+Hacen falta Windows 10 u 11, [Rust](https://rustup.rs) y las Build Tools de Visual Studio con C++.
 
 ```bash
-git clone -b rust-tauri https://github.com/JorjaniEsp/traductor-pantalla.git
+git clone https://github.com/JorjaniEsp/traductor-pantalla.git
 cd traductor-pantalla
 cargo run --release
 ```
@@ -43,9 +49,11 @@ El ejecutable queda en `target/release/traductor-pantalla.exe`.
 
 ## Clave de API
 
-La primera vez se abren los ajustes. Creá una clave en [aistudio.google.com](https://aistudio.google.com) y pegala ahí. Se guarda en el Administrador de credenciales de Windows, nunca en un archivo del proyecto.
+La primera vez se abren los ajustes. Creá una clave en [Google AI Studio](https://aistudio.google.com/apikey) y pegala ahí. Se guarda en el Administrador de credenciales de Windows, nunca en un archivo del proyecto.
 
-La cuota de la API es aparte de la suscripción a la app de Gemini.
+Cada traducción nueva gasta una consulta de la API, que tiene su propia cuota, aparte de la app de Gemini. Los planes de pago de Google AI incluyen créditos mensuales para la API, que se reclaman en AI Studio.
+
+Lo que se traduce se envía a Google, y en el nivel gratuito puede usarlo para mejorar sus productos. No traduzcas contraseñas ni datos privados.
 
 ## Configuración
 
@@ -74,7 +82,12 @@ src/
 ├── bandeja.rs    # Ícono junto al reloj
 └── config.rs     # Preferencias y clave
 ui/               # HTML, CSS y JS de las ventanas
+docs/             # Imágenes de este README
 ```
+
+## Versión anterior
+
+La primera versión, en Python, está en la rama [`python`](https://github.com/JorjaniEsp/traductor-pantalla/tree/python).
 
 ## Licencia
 

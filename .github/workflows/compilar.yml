@@ -2,7 +2,7 @@ name: Compilar para Windows
 
 on:
   push:
-    branches: [main, rust-tauri]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
