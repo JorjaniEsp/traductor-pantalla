@@ -21,6 +21,12 @@
     <textarea id="entrada" rows="1" maxlength="8000" spellcheck="false" placeholder="Escribí una palabra o un texto" aria-label="Texto para traducir" hidden></textarea>
     <div id="carga" hidden><span></span><span></span><span></span></div>
     <div id="traduccion" class="formato" hidden></div>
+    <div id="palabra" hidden>
+      <p id="p-traduccion"></p>
+      <p id="p-detalle"></p>
+      <p id="p-programacion"></p>
+      <div id="p-ejemplo"><p></p><p></p></div>
+    </div>
     <div id="fallo" hidden>
       <p id="mensaje"></p>
       <button id="accion"></button>
@@ -29,6 +35,7 @@
       <summary>Ver original</summary>
       <div id="original" class="formato"></div>
     </details>
+    <button id="invertir" hidden><kbd>Tab</kbd> <span></span></button>
   </main>
   <script src="formato.js"></script>
   <script src="tarjeta.js"></script>

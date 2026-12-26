@@ -1,6 +1,6 @@
 //! Creación, posición y visibilidad de las ventanas.
 
-use crate::{captura, config, gemini, Estado};
+use crate::{captura, config, gemini, seleccion, Estado};
 use serde_json::json;
 use std::{sync::atomic::Ordering::SeqCst, sync::Arc, thread, time::Duration};
 use tauri::{
@@ -222,31 +222,64 @@ fn colocar(app: &AppHandle, x: f64, y: f64, hacia_arriba: bool) -> R<()> {
     v.set_focus()
 }
 
-/// Abre la tarjeta para escribir. Si ya estaba abierta para eso, la cierra.
+/// Con el atajo: traduce lo que esté seleccionado o, si no hay nada, abre para escribir.
 pub fn alternar_texto(app: &AppHandle) {
+    abrir_texto(app, true);
+}
+
+/// Desde el ícono junto al reloj, donde no hay selección que leer.
+pub fn abrir_texto_vacio(app: &AppHandle) {
+    abrir_texto(app, false);
+}
+
+fn abrir_texto(app: &AppHandle, leer_seleccion: bool) {
     let app = app.clone();
     thread::spawn(move || {
         let estado = app.state::<Estado>();
-        if estado.seleccionando.load(SeqCst) {
+        // Mientras se lee la selección, repetir el atajo no debe abrir otra vez.
+        if estado.seleccionando.load(SeqCst) || estado.abriendo.swap(true, SeqCst) {
             return;
         }
-        let visible = app
-            .get_webview_window("tarjeta")
-            .is_some_and(|v| v.is_visible().unwrap_or(false));
-        if visible && estado.modo_texto.load(SeqCst) {
-            cerrar_tarjeta(&app);
-            return;
-        }
-        estado.cancelar();
-        estado.modo_texto.store(true, SeqCst);
-        let _ = app.emit_to("tarjeta", "escribir", ());
-        let p = app.cursor_position().unwrap_or_default();
-        let (ax, ay, aw, ah, escala) = area(&app, p.x, p.y);
-        let x = ax + (aw - ANCHO_TARJETA * escala) / 2.0;
-        if let Err(e) = colocar(&app, x, ay + ah * 0.22, false) {
+        if let Err(e) = abrir_o_cerrar_texto(&app, leer_seleccion) {
             eprintln!("No se pudo abrir la ventana de texto: {e}");
         }
+        estado.abriendo.store(false, SeqCst);
     });
+}
+
+fn abrir_o_cerrar_texto(app: &AppHandle, leer_seleccion: bool) -> R<()> {
+    let estado = app.state::<Estado>();
+    let v = tarjeta(app)?;
+    let visible = v.is_visible()?;
+    let enfocada = visible && v.is_focused()?;
+    // Si la tarjeta quedó abierta pero se está en otro programa, el atajo lee lo nuevo.
+    if visible && estado.modo_texto.load(SeqCst) && (enfocada || !leer_seleccion) {
+        cerrar_tarjeta(app);
+        return Ok(());
+    }
+    let elegido = if leer_seleccion && !enfocada { seleccion::leer() } else { None };
+    if visible && elegido.is_none() && estado.modo_texto.load(SeqCst) {
+        cerrar_tarjeta(app);
+        return Ok(());
+    }
+
+    estado.cancelar();
+    estado.modo_texto.store(true, SeqCst);
+    let texto = elegido.as_ref().map_or("", |s| s.texto.as_str());
+    app.emit_to("tarjeta", "escribir", texto)?;
+    let p = app.cursor_position().unwrap_or_default();
+    match &elegido {
+        // Lo seleccionado suele estar junto al cursor.
+        Some(_) => abrir_junto_a(app, (p.x, p.y - 14.0, 1.0, 28.0))?,
+        None => {
+            let (ax, ay, aw, ah, escala) = area(app, p.x, p.y);
+            colocar(app, ax + (aw - ANCHO_TARJETA * escala) / 2.0, ay + ah * 0.22, false)?;
+        }
+    }
+    if let Some(s) = elegido.filter(|s| !s.dudosa) {
+        crate::pedir_texto(app, &s.texto, None);
+    }
+    Ok(())
 }
 
 /// Ajusta el tamaño al contenido sin salirse del monitor y respetando si se arrastró.
@@ -305,7 +338,7 @@ pub fn abrir_ajustes(app: &AppHandle) {
         }
         let r = WebviewWindowBuilder::new(&app, "ajustes", WebviewUrl::App("ajustes.html".into()))
             .title("Ajustes del traductor")
-            .inner_size(460.0, 520.0)
+            .inner_size(460.0, 566.0)
             .resizable(false)
             .maximizable(false)
             .center()

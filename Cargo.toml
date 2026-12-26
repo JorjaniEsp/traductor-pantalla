@@ -23,7 +23,11 @@ xcap = "0.11"
 image = { version = "0.25", default-features = false, features = ["bmp", "jpeg"] }
 # native-tls usa el TLS propio de Windows: no hay que compilar nada en C.
 reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json"] }
+arboard = "3"
 keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_DataExchange", "Win32_UI_Input_KeyboardAndMouse"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

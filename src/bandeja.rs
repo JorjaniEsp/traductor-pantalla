@@ -41,7 +41,7 @@ pub fn crear(app: &AppHandle) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
             "pantalla" => ventanas::iniciar_captura(app),
-            "texto" => ventanas::alternar_texto(app),
+            "texto" => ventanas::abrir_texto_vacio(app),
             "inicio" => {
                 let activo = app.autolaunch().is_enabled().unwrap_or(false);
                 let _ = cambiar_inicio(app, !activo);
@@ -52,7 +52,7 @@ pub fn crear(app: &AppHandle) -> tauri::Result<()> {
         })
         .on_tray_icon_event(|icono, e| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
-                ventanas::alternar_texto(icono.app_handle());
+                ventanas::abrir_texto_vacio(icono.app_handle());
             }
         })
         .build(app)?;

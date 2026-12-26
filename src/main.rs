@@ -4,11 +4,14 @@ mod bandeja;
 mod captura;
 mod config;
 mod gemini;
+mod memoria;
+mod seleccion;
 mod ventanas;
 
 use captura::{Captura, Zona};
 use config::Config;
 use gemini::{Fallo, Gemini, Peticion};
+use memoria::Memoria;
 use serde_json::{json, Value};
 use std::sync::{
     atomic::{AtomicBool, AtomicU64, Ordering::SeqCst},
@@ -22,11 +25,13 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 pub struct Estado {
     config: Mutex<Config>,
     gemini: Gemini,
+    memoria: Memoria,
     capturas: Mutex<Vec<Arc<Captura>>>,
     /// Cambia en cada captura, para que el selector no use una imagen vieja.
     version: AtomicU64,
     seleccionando: AtomicBool,
     modo_texto: AtomicBool,
+    abriendo: AtomicBool,
     /// (x, y del borde inferior) cuando la tarjeta va encima de la zona.
     borde_inferior: Mutex<Option<(i32, f64)>>,
     tarea: Mutex<Option<JoinHandle<()>>>,
@@ -34,6 +39,8 @@ pub struct Estado {
     /// Atajos que otro programa ya tenía ocupados.
     atajos_ocupados: Mutex<Vec<String>>,
 }
+
+const LARGO_MAXIMO: usize = 8000;
 
 impl Estado {
     /// Corta la traducción en curso, si hay.
@@ -49,9 +56,17 @@ fn traducir(app: &AppHandle, peticion: Peticion) {
     let estado = app.state::<Estado>();
     estado.cancelar();
     *estado.ultima.lock().unwrap() = Some(peticion.clone());
-    let es_texto = matches!(peticion, Peticion::Texto(_));
+    let es_texto = matches!(peticion, Peticion::Texto { .. });
+    let es_palabra = matches!(&peticion, Peticion::Texto { texto, .. } if gemini::es_palabra(texto));
     estado.modo_texto.store(es_texto, SeqCst);
-    let _ = app.emit_to("tarjeta", "inicio", json!({ "texto": es_texto }));
+    let _ = app.emit_to("tarjeta", "inicio", json!({ "texto": es_texto, "palabra": es_palabra }));
+
+    if let Peticion::Texto { texto, destino } = &peticion {
+        if let Some(t) = estado.memoria.buscar(texto, destino.as_deref()) {
+            let _ = app.emit_to("tarjeta", "fin", t);
+            return;
+        }
+    }
 
     let (g, modelo) = (estado.gemini.clone(), estado.config.lock().unwrap().modelo.clone());
     let app2 = app.clone();
@@ -66,7 +81,12 @@ fn traducir(app: &AppHandle, peticion: Peticion) {
             }
         };
         let _ = match r {
-            Ok(t) => app2.emit_to("tarjeta", "fin", t),
+            Ok(t) => {
+                if let Peticion::Texto { texto, destino } = &peticion {
+                    app2.state::<Estado>().memoria.guardar(texto, destino.as_deref(), &t);
+                }
+                app2.emit_to("tarjeta", "fin", t)
+            }
             Err(f) => app2.emit_to("tarjeta", "fallo", f),
         };
     });
@@ -114,10 +134,19 @@ async fn selector_confirmar(app: AppHandle, estado: State<'_, Estado>, indice: u
 }
 
 #[tauri::command]
-async fn traducir_texto(app: AppHandle, texto: String) {
-    let texto = texto.trim();
-    if !texto.is_empty() {
-        traducir(&app, Peticion::Texto(texto.to_string()));
+async fn traducir_texto(app: AppHandle, texto: String, destino: Option<String>) {
+    pedir_texto(&app, &texto, destino);
+}
+
+fn pedir_texto(app: &AppHandle, texto: &str, destino: Option<String>) {
+    let texto = texto.trim().to_string();
+    let largo = texto.chars().count();
+    if largo > LARGO_MAXIMO {
+        let f = Fallo::nuevo(format!("El texto es muy largo: tiene {largo} caracteres y el máximo es {LARGO_MAXIMO}."));
+        let _ = app.emit_to("tarjeta", "fallo", f);
+    } else if largo > 0 {
+        let destino = destino.filter(|d| d == "es" || d == "en");
+        traducir(app, Peticion::Texto { texto, destino });
     }
 }
 
@@ -157,6 +186,7 @@ async fn ajustes_leer(app: AppHandle, estado: State<'_, Estado>) -> Result<Value
     Ok(json!({
         "tiene_clave": config::clave().is_some(),
         "inicio": app.autolaunch().is_enabled().unwrap_or(false),
+        "guardadas": estado.memoria.cantidad(),
         "atajos_ocupados": *estado.atajos_ocupados.lock().unwrap(),
         "config": config,
     }))
@@ -202,6 +232,11 @@ async fn ajustes_al_soltar(app: AppHandle, estado: State<'_, Estado>, activo: bo
     let mut c = estado.config.lock().unwrap();
     c.traducir_al_soltar = activo;
     config::guardar(&app, &c)
+}
+
+#[tauri::command]
+async fn ajustes_borrar_memoria(estado: State<'_, Estado>) -> Result<(), String> {
+    estado.memoria.borrar()
 }
 
 #[tauri::command]
@@ -266,6 +301,7 @@ fn main() {
             ajustes_modelo,
             ajustes_al_soltar,
             ajustes_inicio,
+            ajustes_borrar_memoria,
         ])
         .on_window_event(|ventana, evento| {
             // Alt+F4 esconde el selector y la tarjeta; no los destruye.
@@ -285,10 +321,12 @@ fn main() {
             app.manage(Estado {
                 config: Mutex::new(config::leer(app)),
                 gemini: Gemini::nuevo(),
+                memoria: Memoria::abrir(app.path().app_local_data_dir().ok().map(|d| d.join("traducciones.json"))),
                 capturas: Mutex::default(),
                 version: AtomicU64::new(0),
                 seleccionando: AtomicBool::new(false),
                 modo_texto: AtomicBool::new(false),
+                abriendo: AtomicBool::new(false),
                 borde_inferior: Mutex::default(),
                 tarea: Mutex::default(),
                 ultima: Mutex::default(),

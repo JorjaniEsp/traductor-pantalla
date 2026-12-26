@@ -4303,6 +4303,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 name = "traductor-pantalla"
 version = "2.0.0"
 dependencies = [
+ "arboard",
  "base64 0.22.1",
  "image",
  "keyring",
@@ -4316,6 +4317,7 @@ dependencies = [
  "tauri-plugin-global-shortcut",
  "tauri-plugin-single-instance",
  "tokio",
+ "windows-sys 0.61.2",
  "xcap",
 ]
 

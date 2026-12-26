@@ -22,7 +22,7 @@ form > label { display: block; margin-bottom: 6px; font-weight: 600; }
 .enlace:hover { background: none; color: var(--texto); }
 section { padding: 14px 0; border-top: 1px solid var(--borde); }
 .opcion, #atajos div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0; }
-.opcion { cursor: pointer; }
+label.opcion { cursor: pointer; }
 .opcion small { display: block; color: var(--tenue); font-size: 13px; }
 .opcion input {
   appearance: none;

@@ -6,12 +6,16 @@ Traduce cualquier texto que se vea en la pantalla de Windows, o el que escribás
 
 | Atajo | Qué hace |
 |---|---|
-| `Ctrl + Shift + Q` | Congela la pantalla para elegir una zona y traducirla al español |
-| `Alt + Q` | Abre una ventanita para escribir una palabra o un texto |
+| `Alt + A` | Congela la pantalla para elegir una zona y traducirla al español |
+| `Alt + Q` | Traduce lo que tengas seleccionado en cualquier programa. Si no hay nada, abre una ventanita para escribir |
 
 **Al elegir una zona:** arrastrá para marcarla, ajustala con los tiradores y confirmá con `Enter`, doble clic o **Traducir**. `Esc` o clic derecho cancelan. En Ajustes podés hacer que traduzca apenas soltás el mouse.
 
-**Al escribir:** `Enter` traduce y `Shift + Enter` baja de línea. Del español pasa al inglés; de cualquier otro idioma, al español.
+**En la ventanita:** `Enter` traduce, `Shift + Enter` baja de línea, `Tab` invierte el idioma, `Ctrl + C` copia y `Esc` cierra. Del español pasa al inglés; de cualquier otro idioma, al español. Una palabra trae además otras opciones, su uso en programación y un ejemplo, cuando aplican.
+
+**Lo ya traducido** en la ventanita se guarda solo en tu computadora y sale al instante si se repite. Se borra desde Ajustes. Las capturas no se guardan.
+
+**Lo seleccionado** se lee con el portapapeles, que después vuelve a como estaba. Los formatos especiales, como celdas de Excel, pueden perderse.
 
 **Código:** se muestra con sangría y colores parecidos a los de IntelliJ, y solo se traducen los comentarios. Como sale de leer una imagen, revisalo antes de pegarlo en un proyecto.
 
@@ -49,9 +53,10 @@ Los atajos se cambian en `%APPDATA%\com.jorjaniesp.traductor-pantalla\config.jso
 
 ```json
 {
+  "version": 2,
   "modelo": "gemini-3.5-flash-lite",
   "traducir_al_soltar": false,
-  "atajo_pantalla": "Ctrl+Shift+Q",
+  "atajo_pantalla": "Alt+A",
   "atajo_texto": "Alt+Q"
 }
 ```
@@ -63,6 +68,8 @@ src/
 ├── main.rs       # Arranque, atajos y comandos
 ├── captura.rs    # Captura de monitores y recorte
 ├── gemini.rs     # Llamada a Gemini en streaming
+├── seleccion.rs  # Texto seleccionado en otros programas
+├── memoria.rs    # Traducciones ya hechas
 ├── ventanas.rs   # Selector, tarjeta y ajustes
 ├── bandeja.rs    # Ícono junto al reloj
 └── config.rs     # Preferencias y clave

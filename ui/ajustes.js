@@ -16,6 +16,10 @@ async function cargar() {
   $("modelo").value = a.config.modelo;
   $("al-soltar").checked = a.config.traducir_al_soltar;
   $("inicio").checked = a.inicio;
+  $("guardadas").textContent = a.guardadas
+    ? `${a.guardadas} en esta computadora. Salen al instante, sin gastar cuota`
+    : "Ninguna todavía";
+  $("borrar").disabled = !a.guardadas;
   $("a-pantalla").textContent = a.config.atajo_pantalla;
   $("a-texto").textContent = a.config.atajo_texto;
   $("ocupados").hidden = !a.atajos_ocupados.length;
@@ -50,6 +54,13 @@ alEnviar($("f-modelo"), $("r-modelo"), async () => {
 $("quitar").onclick = async () => {
   try { await invoke("ajustes_quitar_clave"); await cargar(); }
   catch (error) { nota($("r-clave"), String(error), "error"); }
+};
+
+$("borrar").onclick = async () => {
+  const r = $("r-opciones");
+  r.hidden = true;
+  try { await invoke("ajustes_borrar_memoria"); await cargar(); }
+  catch (error) { r.textContent = String(error); r.hidden = false; }
 };
 
 for (const [id, comando] of [["al-soltar", "ajustes_al_soltar"], ["inicio", "ajustes_inicio"]]) {

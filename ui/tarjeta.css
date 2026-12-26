@@ -85,3 +85,15 @@ summary:hover { color: var(--texto); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 5px; background: #4a5263 content-box; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+#palabra { padding: 14px 18px 2px; -webkit-user-select: text; user-select: text; cursor: text; }
+#palabra p { margin: 0; overflow-wrap: anywhere; }
+#p-traduccion { color: var(--verde); font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+#p-detalle { padding-top: 4px; color: var(--tenue); font-size: 14px; }
+#p-programacion { padding-top: 14px; font-size: 15px; }
+#p-ejemplo { margin-top: 14px; padding: 11px 14px; border-radius: 8px; background: var(--superficie); font-size: 14px; }
+#p-ejemplo p + p { padding-top: 2px; color: var(--tenue); }
+
+#invertir { margin: 12px 12px 0; padding: 4px 6px; background: none; color: var(--tenue); font-size: 13px; }
+#invertir:hover { color: var(--texto); }
+#invertir kbd { margin-right: 3px; padding: 1px 6px; border: 1px solid var(--borde); border-radius: 4px; background: var(--superficie); font: inherit; font-size: 12px; }
