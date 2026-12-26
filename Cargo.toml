@@ -1,0 +1,40 @@
+[package]
+name = "traductor-pantalla"
+version = "2.0.0"
+description = "Captura una zona de la pantalla y la traduce al español"
+authors = ["JorjaniEsp"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.92"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+xcap = "0.11"
+image = { version = "0.25", default-features = false, features = ["bmp", "jpeg"] }
+# native-tls usa el TLS propio de Windows: no hay que compilar nada en C.
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json"] }
+keyring = { version = "3", features = ["windows-native"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+strip = true
+lto = "thin"

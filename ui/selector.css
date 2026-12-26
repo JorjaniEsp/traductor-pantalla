@@ -1,0 +1,62 @@
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { cursor: crosshair; }
+#captura { position: fixed; inset: 0; width: 100%; height: 100%; }
+#captura:not([src]) { visibility: hidden; }
+#sombra { position: fixed; inset: 0; background: rgb(0 0 0 / .45); }
+.con-zona #sombra { display: none; }
+
+#ayuda {
+  position: fixed;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--fondo);
+  box-shadow: 0 4px 16px rgb(0 0 0 / .4);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.con-zona #ayuda { display: none; }
+
+/* La sombra enorme oscurece todo menos la zona. */
+#zona { position: fixed; cursor: move; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .55); }
+#marco { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); pointer-events: none; }
+#marco rect { width: calc(100% - 2px); height: calc(100% - 2px); stroke: #fff; stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: butt; }
+
+/* Tiradores: el área para agarrar es más grande que lo que se ve. */
+#zona i { position: absolute; width: 28px; height: 28px; }
+#zona i::before { content: ""; position: absolute; }
+[data-lado=n], [data-lado=s] { left: calc(50% - 14px); cursor: ns-resize; }
+[data-lado=e], [data-lado=o] { top: calc(50% - 14px); cursor: ew-resize; }
+[data-lado=n], [data-lado^=n] { top: -14px; }
+[data-lado=s], [data-lado^=s] { bottom: -14px; }
+[data-lado=e], [data-lado$=e] { right: -14px; }
+[data-lado=o], [data-lado$=o] { left: -14px; }
+[data-lado=no], [data-lado=se] { cursor: nwse-resize; }
+[data-lado=ne], [data-lado=so] { cursor: nesw-resize; }
+[data-lado=n]::before, [data-lado=s]::before { left: 0; top: 11px; width: 28px; height: 6px; background: #fff; border-radius: 1px; }
+[data-lado=e]::before, [data-lado=o]::before { top: 0; left: 11px; width: 6px; height: 28px; background: #fff; border-radius: 1px; }
+[data-lado=no]::before, [data-lado=ne]::before, [data-lado=so]::before, [data-lado=se]::before { width: 22px; height: 22px; border: 0 solid #fff; }
+[data-lado=no]::before { left: 9px; top: 9px; border-width: 6px 0 0 6px; }
+[data-lado=ne]::before { right: 9px; top: 9px; border-width: 6px 6px 0 0; }
+[data-lado=so]::before { left: 9px; bottom: 9px; border-width: 0 0 6px 6px; }
+[data-lado=se]::before { right: 9px; bottom: 9px; border-width: 0 6px 6px 0; }
+.angosta [data-lado=n], .angosta [data-lado=s], .baja [data-lado=e], .baja [data-lado=o] { display: none; }
+
+.trazando #zona i, .trazando #barra { display: none; }
+
+#barra {
+  position: fixed;
+  display: flex;
+  gap: 6px;
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--superficie);
+  box-shadow: 0 6px 24px rgb(0 0 0 / .5);
+  cursor: default;
+}
+#barra .principal { padding: 7px 22px; }
+#cancelar { padding: 7px 10px; background: transparent; }
+#cancelar:hover { background: var(--superficie-2); }

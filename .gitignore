@@ -1,8 +1,4 @@
-credentials.json
+/target
+/gen
 .env
-__pycache__/
-*.pyc
-*.pyo
 .DS_Store
-
-.env

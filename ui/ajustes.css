@@ -1,0 +1,43 @@
+body { padding: 22px 24px; }
+form { margin-bottom: 20px; }
+form > label { display: block; margin-bottom: 6px; font-weight: 600; }
+.fila { display: flex; gap: 8px; }
+.fila input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 11px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--superficie);
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.fila input:focus { border-color: var(--verde); }
+.fila input::placeholder { color: var(--tenue); }
+.nota { margin: 6px 0 0; color: var(--tenue); font-size: 13px; }
+.nota.bien { color: var(--verde); }
+.error, .nota.error { color: var(--rojo); font-size: 13px; }
+.enlace { margin-top: 4px; padding: 0; background: none; color: var(--tenue); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.enlace:hover { background: none; color: var(--texto); }
+section { padding: 14px 0; border-top: 1px solid var(--borde); }
+.opcion, #atajos div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0; }
+.opcion { cursor: pointer; }
+.opcion small { display: block; color: var(--tenue); font-size: 13px; }
+.opcion input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  border-radius: 11px;
+  background: #4a5263;
+  cursor: pointer;
+  transition: background .15s;
+}
+.opcion input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.opcion input:checked { background: var(--verde); }
+.opcion input:checked::before { transform: translateX(18px); background: var(--sobre-verde); }
+kbd { padding: 2px 9px; border: 1px solid var(--borde); border-radius: 5px; background: var(--superficie); font: inherit; font-size: 13px; }
+#ocupados { margin: 0 0 18px; }

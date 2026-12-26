@@ -1,103 +1,71 @@
 # Traductor de Pantalla
 
-Herramienta de escritorio para capturar cualquier zona de la pantalla y traducirla al instante al español. Útil para leer documentación técnica, tooltips de código, JavaDoc, y cualquier texto en inglés mientras programás.
-
-## ¿Cómo funciona?
-
-1. Presionás `Ctrl + Shift + Q`
-2. La pantalla se congela — dibujás un rectángulo sobre el texto
-3. Gemini extrae el texto y lo traduce en una sola llamada
-4. Aparece la traducción en una ventana minimalista
-
-## Requisitos
-
-- Python 3.10+
-- API Key de Google AI Studio (gratuita, sin tarjeta de crédito)
-
-## Instalación
-
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/JorjaniEsp/traductor-pantalla.git
-cd traductor-pantalla
-```
-
-### 2. Instalar dependencias
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Obtener API Key de Gemini
-
-1. Entrá a [aistudio.google.com](https://aistudio.google.com)
-2. Iniciá sesión con tu cuenta de Google
-3. Clic en **"Get API key"** → **"Create API key"**
-4. Seleccioná el proyecto **"Default Gemini Project"**
-5. Copiá la key generada
-
-### 4. Configurar credenciales
-
-Creá un archivo `.env` en la raíz del proyecto:
-
-```
-GEMINI_API_KEY=tu-api-key-acá
-```
-
-> ⚠️ Nunca subas el archivo `.env` a git. Ya está incluido en `.gitignore`.
-
-### 5. Correr
-
-```bash
-python main.py
-```
-
-El programa queda corriendo en segundo plano escuchando el hotkey.
+Traduce cualquier texto que se vea en la pantalla de Windows, o el que escribás. Hecho en Rust con Tauri; el reconocimiento y la traducción los hace Gemini en una sola llamada.
 
 ## Uso
 
-| Acción | Resultado |
+| Atajo | Qué hace |
 |---|---|
-| `Ctrl + Shift + Q` | Activa la captura |
-| Dibujá un rectángulo | Seleccioná la zona a traducir |
-| `ESC` | Cancelar selección |
-| `ESC` o `Enter` | Cerrar ventana de traducción |
-| Botón **⎘ Copiar** | Copia la traducción al portapapeles |
-| `Ctrl + C` en terminal | Cerrar el programa |
+| `Ctrl + Shift + Q` | Congela la pantalla para elegir una zona y traducirla al español |
+| `Alt + Q` | Abre una ventanita para escribir una palabra o un texto |
+
+**Al elegir una zona:** arrastrá para marcarla, ajustala con los tiradores y confirmá con `Enter`, doble clic o **Traducir**. `Esc` o clic derecho cancelan. En Ajustes podés hacer que traduzca apenas soltás el mouse.
+
+**Al escribir:** `Enter` traduce y `Shift + Enter` baja de línea. Del español pasa al inglés; de cualquier otro idioma, al español.
+
+La app vive junto al reloj. Ahí están los ajustes, el inicio con Windows y la opción de salir.
+
+## Instalación
+
+### Descargar el .exe
+
+1. En GitHub, abrí **Actions** y entrá a la última ejecución con check verde.
+2. En **Artifacts**, descargá `traductor-pantalla-windows` y descomprimilo.
+3. Poné el `.exe` en una carpeta fija y abrilo. Como no está firmado, Windows puede mostrar un aviso.
+
+### Compilarlo
+
+Hacen falta [Rust](https://rustup.rs) y las Build Tools de Visual Studio con C++.
+
+```bash
+git clone -b rust-tauri https://github.com/JorjaniEsp/traductor-pantalla.git
+cd traductor-pantalla
+cargo run --release
+```
+
+El ejecutable queda en `target/release/traductor-pantalla.exe`.
+
+## Clave de API
+
+La primera vez se abren los ajustes. Creá una clave en [aistudio.google.com](https://aistudio.google.com) y pegala ahí. Se guarda en el Administrador de credenciales de Windows, nunca en un archivo del proyecto.
+
+La cuota de la API es aparte de la suscripción a la app de Gemini.
+
+## Configuración
+
+Los atajos se cambian en `%APPDATA%\com.jorjaniesp.traductor-pantalla\config.json`, que aparece al guardar cualquier ajuste. Hay que reiniciar la app.
+
+```json
+{
+  "modelo": "gemini-3.5-flash-lite",
+  "traducir_al_soltar": false,
+  "atajo_pantalla": "Ctrl+Shift+Q",
+  "atajo_texto": "Alt+Q"
+}
+```
 
 ## Estructura
 
 ```
-traductor-pantalla/
-├── core/
-│   ├── hotkey.py        # Listener Ctrl+Shift+Q
-│   ├── capture.py       # Captura instantánea de pantalla
-│   └── gemini.py        # OCR + Traducción con Gemini Flash
-├── ui/
-│   ├── selector.py      # Overlay para seleccionar zona (tkinter)
-│   └── result_window.py # Ventana de resultado (PyQt6)
-├── main.py              # Entry point
-├── config.py            # Configuración central
-├── .env                 # ← API key, no se sube a git
-├── .gitignore
-├── requirements.txt
-└── README.md
+src/
+├── main.rs       # Arranque, atajos y comandos
+├── captura.rs    # Captura de monitores y recorte
+├── gemini.rs     # Llamada a Gemini en streaming
+├── ventanas.rs   # Selector, tarjeta y ajustes
+├── bandeja.rs    # Ícono junto al reloj
+└── config.rs     # Preferencias y clave
+ui/               # HTML, CSS y JS de las ventanas
 ```
-
-## Tecnologías
-
-| Componente | Tecnología |
-|---|---|
-| OCR + Traducción | Google Gemini Flash (una sola llamada) |
-| Selector de zona | tkinter |
-| Ventana de resultado | PyQt6 |
-| Hotkey global | pynput |
-| Captura de pantalla | Pillow (ImageGrab) |
-
-## Límites gratuitos
-
-Gemini Flash en el tier gratuito de AI Studio incluye **1,500 requests por día** sin tarjeta de crédito. Para uso personal traduciendo documentación y tooltips mientras programás, es más que suficiente.
 
 ## Licencia
 

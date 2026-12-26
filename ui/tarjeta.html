@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Traducción</title>
+  <link rel="stylesheet" href="comun.css">
+  <link rel="stylesheet" href="tarjeta.css">
+</head>
+<body>
+  <main id="tarjeta">
+    <header data-tauri-drag-region>
+      <span id="titulo" data-tauri-drag-region role="status">Traducción</span>
+      <button id="copiar" class="icono" title="Copiar traducción" aria-label="Copiar traducción" hidden>
+        <svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+        <svg class="hecho" viewBox="0 0 16 16"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
+      </button>
+      <button id="cerrar" class="icono" title="Cerrar (Esc)" aria-label="Cerrar">
+        <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </header>
+    <textarea id="entrada" rows="1" maxlength="8000" spellcheck="false" placeholder="Escribí una palabra o un texto" aria-label="Texto para traducir" hidden></textarea>
+    <div id="carga" hidden><span></span><span></span><span></span></div>
+    <p id="traduccion" hidden></p>
+    <div id="fallo" hidden>
+      <p id="mensaje"></p>
+      <button id="accion"></button>
+    </div>
+    <details id="plegado" hidden>
+      <summary>Ver original</summary>
+      <p id="original"></p>
+    </details>
+  </main>
+  <script src="tarjeta.js"></script>
+</body>
+</html>

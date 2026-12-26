@@ -1,6 +1,0 @@
-PyQt6
-google-genai
-pillow
-pynput
-python-dotenv
-pystray

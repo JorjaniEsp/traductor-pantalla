@@ -1,0 +1,53 @@
+html, body { overflow: hidden; }
+#tarjeta { padding-bottom: 14px; }
+header { display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 8px 0 18px; }
+#titulo { flex: 1; color: var(--tenue); font-size: 13px; line-height: 42px; }
+.icono { padding: 7px; background: transparent; color: var(--tenue); }
+.icono:hover { background: var(--superficie-2); color: var(--texto); }
+.icono .hecho, .copiado svg:first-child { display: none; }
+.copiado .hecho { display: block; }
+.copiado, .copiado:hover { color: var(--verde); }
+
+#entrada {
+  display: block;
+  width: calc(100% - 28px);
+  max-height: 160px;
+  margin: 0 14px 4px;
+  padding: 9px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie);
+  font-size: 15px;
+  line-height: 22px;
+  resize: none;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#entrada:focus { border-color: var(--verde); }
+#entrada::placeholder { color: var(--tenue); }
+
+#traduccion, #original { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; -webkit-user-select: text; user-select: text; cursor: text; }
+#traduccion { max-height: 380px; padding: 2px 18px; font-size: 16px; line-height: 1.55; }
+#entrada:not([hidden]) ~ #traduccion { padding-top: 10px; }
+
+#carga { padding: 8px 18px 6px; }
+#entrada:not([hidden]) ~ #carga { padding-top: 14px; }
+#carga span { display: block; height: 11px; margin-bottom: 11px; border-radius: 4px; background: linear-gradient(90deg, var(--superficie-2) 30%, #465064 50%, var(--superficie-2) 70%) 0 / 300% 100%; animation: brillo 1.4s linear infinite; }
+#carga span:nth-child(2) { width: 92%; }
+#carga span:nth-child(3) { width: 58%; margin: 0; }
+@keyframes brillo { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { #carga span { animation: none; } }
+
+#fallo { padding: 2px 18px 2px; }
+#entrada:not([hidden]) ~ #fallo { padding-top: 10px; }
+#mensaje { margin: 0 0 12px; color: var(--rojo); }
+
+#plegado { margin: 12px 18px 0; padding-top: 10px; border-top: 1px solid var(--borde); color: var(--tenue); font-size: 13px; }
+summary { width: fit-content; cursor: pointer; }
+summary:hover { color: var(--texto); }
+#original { max-height: 150px; padding-top: 8px; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-thumb { border: 3px solid var(--fondo); border-radius: 5px; background: #4a5263; }
+::-webkit-scrollbar-track { background: transparent; }

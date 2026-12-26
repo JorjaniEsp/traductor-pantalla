@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ajustes</title>
+  <link rel="stylesheet" href="comun.css">
+  <link rel="stylesheet" href="ajustes.css">
+</head>
+<body>
+  <p id="ocupados" class="error" hidden></p>
+
+  <form id="f-clave">
+    <label for="clave">Clave de API de Gemini</label>
+    <div class="fila">
+      <input id="clave" type="password" autocomplete="off" spellcheck="false">
+      <button class="principal">Guardar</button>
+    </div>
+    <p id="r-clave" class="nota" role="status"></p>
+    <button id="quitar" type="button" class="enlace" hidden>Quitar la clave guardada</button>
+  </form>
+
+  <form id="f-modelo">
+    <label for="modelo">Modelo</label>
+    <div class="fila">
+      <input id="modelo" autocomplete="off" spellcheck="false">
+      <button>Guardar</button>
+    </div>
+    <p id="r-modelo" class="nota" role="status">Cambialo si Google retira el actual. Vacío vuelve al recomendado.</p>
+  </form>
+
+  <section>
+    <label class="opcion">
+      <span>Traducir apenas suelte el mouse<small>Sin ajustar la zona ni confirmar</small></span>
+      <input id="al-soltar" type="checkbox">
+    </label>
+    <label class="opcion">
+      <span>Iniciar con Windows</span>
+      <input id="inicio" type="checkbox">
+    </label>
+    <p id="r-opciones" class="error" role="status" hidden></p>
+  </section>
+
+  <section id="atajos">
+    <div><span>Traducir pantalla</span><kbd id="a-pantalla"></kbd></div>
+    <div><span>Traducir texto escrito</span><kbd id="a-texto"></kbd></div>
+  </section>
+  <script src="ajustes.js"></script>
+</body>
+</html>
