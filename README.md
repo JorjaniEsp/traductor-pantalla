@@ -13,6 +13,8 @@ Traduce cualquier texto que se vea en la pantalla de Windows, o el que escribás
 
 **Al escribir:** `Enter` traduce y `Shift + Enter` baja de línea. Del español pasa al inglés; de cualquier otro idioma, al español.
 
+**Código:** se muestra con sangría y colores parecidos a los de IntelliJ, y solo se traducen los comentarios. Como sale de leer una imagen, revisalo antes de pegarlo en un proyecto.
+
 La app vive junto al reloj. Ahí están los ajustes, el inicio con Windows y la opción de salir.
 
 ## Instalación

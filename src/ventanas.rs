@@ -249,29 +249,30 @@ pub fn alternar_texto(app: &AppHandle) {
     });
 }
 
-/// Ajusta el alto al contenido sin salirse del monitor y respetando si se arrastró.
-pub fn ajustar_alto(app: &AppHandle, alto: f64) -> R<()> {
+/// Ajusta el tamaño al contenido sin salirse del monitor y respetando si se arrastró.
+pub fn ajustar_tamano(app: &AppHandle, ancho: f64, alto: f64) -> R<()> {
     let v = tarjeta(app)?;
     let (pos, tam, escala) = (v.outer_position()?, v.inner_size()?, v.scale_factor()?);
-    let nuevo = (alto * escala).round();
-    let actual = tam.height as f64;
-    if (nuevo - actual).abs() < 1.0 {
+    let (w, h) = ((ancho * escala).round(), (alto * escala).round());
+    if (w - tam.width as f64).abs() < 1.0 && (h - tam.height as f64).abs() < 1.0 {
         return Ok(());
     }
-    let (_, ay, _, ah, _) = area(app, pos.x as f64 + tam.width as f64 / 2.0, pos.y as f64);
+    let (ax, ay, aw, ah, _) = area(app, pos.x as f64 + tam.width as f64 / 2.0, pos.y as f64);
+    let margen = MARGEN * escala;
     let mut y = pos.y as f64;
+    let x = (pos.x as f64).min(ax + aw - w - margen).max(ax).round() as i32;
     // Encima de la zona, crece hacia arriba. Si se arrastró a otro lado, ya no.
-    if let Some((x, borde)) = *app.state::<Estado>().borde_inferior.lock().unwrap() {
-        if x == pos.x {
-            y = borde - nuevo;
+    if let Some((x_anclada, borde)) = app.state::<Estado>().borde_inferior.lock().unwrap().as_mut() {
+        if *x_anclada == pos.x {
+            y = *borde - h;
+            *x_anclada = x;
         }
     }
-    y = y.min(ay + ah - nuevo - MARGEN * escala).max(ay);
-    if y.round() as i32 != pos.y {
-        v.set_position(PhysicalPosition::new(pos.x, y.round() as i32))?;
+    let y = y.min(ay + ah - h - margen).max(ay).round() as i32;
+    if (x, y) != (pos.x, pos.y) {
+        v.set_position(PhysicalPosition::new(x, y))?;
     }
-    v.set_size(LogicalSize::new(ANCHO_TARJETA, alto))?;
-    Ok(())
+    v.set_size(LogicalSize::new(ancho, alto))
 }
 
 pub fn cerrar_tarjeta(app: &AppHandle) {

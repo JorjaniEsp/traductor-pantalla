@@ -27,9 +27,43 @@ header { display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 
 #entrada:focus { border-color: var(--verde); }
 #entrada::placeholder { color: var(--tenue); }
 
-#traduccion, #original { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; -webkit-user-select: text; user-select: text; cursor: text; }
-#traduccion { max-height: 380px; padding: 2px 18px; font-size: 16px; line-height: 1.55; }
+#traduccion, #original { overflow-y: auto; -webkit-user-select: text; user-select: text; cursor: text; }
+#traduccion { max-height: 460px; padding: 2px 18px; font-size: 16px; line-height: 1.55; }
 #entrada:not([hidden]) ~ #traduccion { padding-top: 10px; }
+
+.formato p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.formato > * + * { margin-top: 12px !important; }
+.formato code { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-variant-ligatures: none; }
+.formato p code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #343a47;
+  font-size: .88em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Colores del tema oscuro de IntelliJ. */
+.formato pre {
+  margin: 0;
+  padding: 11px 13px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: #14161b;
+  color: #bcbec4;
+  font-size: 13.5px;
+  line-height: 1.6;
+  tab-size: 4;
+}
+#original pre { font-size: 12.5px; }
+.formato pre code { display: inline-block; }
+.c-res { color: #cf8e6d; }
+.c-cad { color: #6aab73; }
+.c-num { color: #2aacb8; }
+.c-com { color: #8b9099; }
+.c-met { color: #56a8f5; }
+.c-ano { color: #b3ae60; }
+.c-est { color: #c77dbb; }
+.c-lla { font-style: italic; }
 
 #carga { padding: 8px 18px 6px; }
 #entrada:not([hidden]) ~ #carga { padding-top: 14px; }
@@ -48,6 +82,6 @@ summary { width: fit-content; cursor: pointer; }
 summary:hover { color: var(--texto); }
 #original { max-height: 150px; padding-top: 8px; }
 
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-thumb { border: 3px solid var(--fondo); border-radius: 5px; background: #4a5263; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 5px; background: #4a5263 content-box; }
 ::-webkit-scrollbar-track { background: transparent; }

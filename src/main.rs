@@ -136,8 +136,8 @@ async fn copiar(app: AppHandle, texto: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn tarjeta_alto(app: AppHandle, alto: f64) -> Result<(), String> {
-    ventanas::ajustar_alto(&app, alto.clamp(60.0, 900.0)).map_err(|e| e.to_string())
+async fn tarjeta_medir(app: AppHandle, ancho: f64, alto: f64) -> Result<(), String> {
+    ventanas::ajustar_tamano(&app, ancho.clamp(300.0, 1000.0), alto.clamp(60.0, 900.0)).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -257,7 +257,7 @@ fn main() {
             traducir_texto,
             reintentar,
             copiar,
-            tarjeta_alto,
+            tarjeta_medir,
             tarjeta_cerrar,
             abrir_ajustes,
             ajustes_leer,

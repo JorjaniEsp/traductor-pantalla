@@ -4,11 +4,14 @@ const $ = (id) => document.getElementById(id);
 const [titulo, copiar, entrada, carga, traduccion, fallo, plegado] =
   ["titulo", "copiar", "entrada", "carga", "traduccion", "fallo", "plegado"].map($);
 
+let sinFormato = "";
+
 function vista({ cargando = false, texto = "", original = "", error = null, listo = false }) {
   carga.hidden = !cargando || !!texto;
   traduccion.hidden = !texto;
-  traduccion.textContent = texto;
-  $("original").textContent = original;
+  pintarFormato(traduccion, texto, cargando);
+  sinFormato = sinMarcas(texto);
+  pintarFormato($("original"), original);
   plegado.hidden = !listo || !original;
   copiar.hidden = !listo;
   fallo.hidden = !error;
@@ -49,7 +52,7 @@ $("cerrar").onclick = () => invoke("tarjeta_cerrar");
 
 let temporizador;
 copiar.onclick = async () => {
-  await invoke("copiar", { texto: traduccion.textContent });
+  await invoke("copiar", { texto: sinFormato });
   copiar.classList.add("copiado");
   clearTimeout(temporizador);
   temporizador = setTimeout(() => copiar.classList.remove("copiado"), 1200);
@@ -69,6 +72,14 @@ addEventListener("keydown", (e) => {
 addEventListener("contextmenu", (e) => e.preventDefault());
 
 // La ventana mide siempre lo que mide el contenido.
+// Se ensancha solo si hay código, hasta que quepa la línea más larga.
+const [ANCHO, ANCHO_MAXIMO] = [460, 780];
+function anchoIdeal() {
+  const lineas = [...traduccion.querySelectorAll("pre code")].map((c) => c.offsetWidth);
+  const necesario = Math.max(0, ...lineas) + 26 + 36 + 12; // relleno, márgenes y barra
+  return Math.min(Math.max(ANCHO, necesario), ANCHO_MAXIMO);
+}
+
 // De a un pedido por vez, para que el último alto sea el que queda.
 let midiendo = false;
 let otraVez = false;
@@ -80,10 +91,11 @@ async function medir() {
   while (otraVez) {
     otraVez = false;
     const alto = Math.ceil($("tarjeta").getBoundingClientRect().height);
-    await invoke("tarjeta_alto", { alto }).catch(() => {});
+    const ancho = anchoIdeal();
+    await invoke("tarjeta_medir", { ancho, alto }).catch(() => {});
     // A veces el sistema ignora el cambio: se comprueba y se insiste un par de veces.
     await new Promise((r) => setTimeout(r, 40));
-    if (innerHeight !== alto && ++intentos <= 4) otraVez = true;
+    if ((innerHeight !== alto || innerWidth !== ancho) && ++intentos <= 4) otraVez = true;
   }
   midiendo = false;
 }

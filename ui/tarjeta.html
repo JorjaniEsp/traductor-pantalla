@@ -20,16 +20,17 @@
     </header>
     <textarea id="entrada" rows="1" maxlength="8000" spellcheck="false" placeholder="Escribí una palabra o un texto" aria-label="Texto para traducir" hidden></textarea>
     <div id="carga" hidden><span></span><span></span><span></span></div>
-    <p id="traduccion" hidden></p>
+    <div id="traduccion" class="formato" hidden></div>
     <div id="fallo" hidden>
       <p id="mensaje"></p>
       <button id="accion"></button>
     </div>
     <details id="plegado" hidden>
       <summary>Ver original</summary>
-      <p id="original"></p>
+      <div id="original" class="formato"></div>
     </details>
   </main>
+  <script src="formato.js"></script>
   <script src="tarjeta.js"></script>
 </body>
 </html>
