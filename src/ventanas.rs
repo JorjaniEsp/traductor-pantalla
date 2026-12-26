@@ -39,7 +39,8 @@ fn selector(app: &AppHandle, i: usize) -> R<WebviewWindow> {
 pub fn iniciar_captura(app: &AppHandle) {
     let estado = app.state::<Estado>();
     if estado.seleccionando.swap(true, SeqCst) {
-        cerrar_selectores(app);
+        let app = app.clone();
+        thread::spawn(move || cerrar_selectores(&app));
         return;
     }
     let app = app.clone();
@@ -202,12 +203,16 @@ pub fn abrir_junto_a(app: &AppHandle, zona: (f64, f64, f64, f64)) -> R<()> {
 
 fn colocar(app: &AppHandle, x: f64, y: f64, hacia_arriba: bool) -> R<()> {
     let v = tarjeta(app)?;
-    app.state::<Estado>().hacia_arriba.store(hacia_arriba, SeqCst);
     let posicion = PhysicalPosition::new(x.round() as i32, y.round() as i32);
+    let (.., escala) = area(app, x, y);
+    *app.state::<Estado>().borde_inferior.lock().unwrap() =
+        hacia_arriba.then(|| (posicion.x, y + ALTO_INICIAL * escala));
     v.set_position(posicion)?;
     v.set_size(LogicalSize::new(ANCHO_TARJETA, ALTO_INICIAL))?;
     v.show()?;
     v.set_position(posicion)?;
+    // El contenido pudo medirse antes de este tamaño: que lo vuelva a pedir.
+    v.emit_to("tarjeta", "medir", ())?;
     v.set_focus()
 }
 
@@ -249,14 +254,17 @@ pub fn ajustar_alto(app: &AppHandle, alto: f64) -> R<()> {
     }
     let (_, ay, _, ah, _) = area(app, pos.x as f64 + tam.width as f64 / 2.0, pos.y as f64);
     let mut y = pos.y as f64;
-    if app.state::<Estado>().hacia_arriba.load(SeqCst) {
-        y += actual - nuevo;
+    // Encima de la zona, crece hacia arriba. Si se arrastró a otro lado, ya no.
+    if let Some((x, borde)) = *app.state::<Estado>().borde_inferior.lock().unwrap() {
+        if x == pos.x {
+            y = borde - nuevo;
+        }
     }
     y = y.min(ay + ah - nuevo - MARGEN * escala).max(ay);
-    v.set_size(LogicalSize::new(ANCHO_TARJETA, alto))?;
     if y.round() as i32 != pos.y {
         v.set_position(PhysicalPosition::new(pos.x, y.round() as i32))?;
     }
+    v.set_size(LogicalSize::new(ANCHO_TARJETA, alto))?;
     Ok(())
 }
 
@@ -290,7 +298,7 @@ pub fn abrir_ajustes(app: &AppHandle) {
         }
         let r = WebviewWindowBuilder::new(&app, "ajustes", WebviewUrl::App("ajustes.html".into()))
             .title("Ajustes del traductor")
-            .inner_size(460.0, 590.0)
+            .inner_size(460.0, 520.0)
             .resizable(false)
             .maximizable(false)
             .center()

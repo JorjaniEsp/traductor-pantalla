@@ -17,6 +17,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --release --locked
       - run: cargo build --release --locked
+      - name: Comprobar que el .exe arranca
+        shell: pwsh
+        run: |
+          $p = Start-Process target/release/traductor-pantalla.exe -PassThru
+          Start-Sleep 12
+          if ($p.HasExited) { throw "Se cerró solo con código $($p.ExitCode)" }
+          $p.Refresh()
+          if ($p.MainWindowTitle -ne "Ajustes del traductor") { throw "No abrió los ajustes: '$($p.MainWindowTitle)'" }
+          Stop-Process $p
       - uses: actions/upload-artifact@v4
         with:
           name: traductor-pantalla-windows

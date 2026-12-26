@@ -27,6 +27,7 @@ body { cursor: crosshair; }
 
 /* Tiradores: el área para agarrar es más grande que lo que se ve. */
 #zona i { position: absolute; width: 28px; height: 28px; }
+#zona i { filter: drop-shadow(0 0 1px rgb(0 0 0 / .7)); }
 #zona i::before { content: ""; position: absolute; }
 [data-lado=n], [data-lado=s] { left: calc(50% - 14px); cursor: ns-resize; }
 [data-lado=e], [data-lado=o] { top: calc(50% - 14px); cursor: ew-resize; }

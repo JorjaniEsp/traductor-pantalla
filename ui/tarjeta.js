@@ -17,7 +17,7 @@ function vista({ cargando = false, texto = "", original = "", error = null, list
     $("accion").textContent = error.en_ajustes ? "Abrir Ajustes" : "Reintentar";
     $("accion").onclick = () => invoke(error.en_ajustes ? "abrir_ajustes" : "reintentar");
   }
-  titulo.textContent = cargando ? "Traduciendo…" : error ? "No se pudo traducir" : "Traducción";
+  titulo.textContent = cargando ? "Traduciendo…" : error ? "No se pudo traducir" : texto ? "Traducción" : "Traducir texto";
 }
 
 function modo(esTexto) {
@@ -69,5 +69,23 @@ addEventListener("keydown", (e) => {
 addEventListener("contextmenu", (e) => e.preventDefault());
 
 // La ventana mide siempre lo que mide el contenido.
-new ResizeObserver(() => invoke("tarjeta_alto", { alto: Math.ceil($("tarjeta").getBoundingClientRect().height) }))
-  .observe($("tarjeta"));
+// De a un pedido por vez, para que el último alto sea el que queda.
+let midiendo = false;
+let otraVez = false;
+async function medir() {
+  otraVez = true;
+  if (midiendo) return;
+  midiendo = true;
+  let intentos = 0;
+  while (otraVez) {
+    otraVez = false;
+    const alto = Math.ceil($("tarjeta").getBoundingClientRect().height);
+    await invoke("tarjeta_alto", { alto }).catch(() => {});
+    // A veces el sistema ignora el cambio: se comprueba y se insiste un par de veces.
+    await new Promise((r) => setTimeout(r, 40));
+    if (innerHeight !== alto && ++intentos <= 4) otraVez = true;
+  }
+  midiendo = false;
+}
+new ResizeObserver(medir).observe($("tarjeta"));
+listen("medir", medir);

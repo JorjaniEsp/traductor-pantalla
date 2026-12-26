@@ -27,7 +27,8 @@ pub struct Estado {
     version: AtomicU64,
     seleccionando: AtomicBool,
     modo_texto: AtomicBool,
-    hacia_arriba: AtomicBool,
+    /// (x, y del borde inferior) cuando la tarjeta va encima de la zona.
+    borde_inferior: Mutex<Option<(i32, f64)>>,
     tarea: Mutex<Option<JoinHandle<()>>>,
     ultima: Mutex<Option<Peticion>>,
     /// Atajos que otro programa ya tenía ocupados.
@@ -288,7 +289,7 @@ fn main() {
                 version: AtomicU64::new(0),
                 seleccionando: AtomicBool::new(false),
                 modo_texto: AtomicBool::new(false),
-                hacia_arriba: AtomicBool::new(false),
+                borde_inferior: Mutex::default(),
                 tarea: Mutex::default(),
                 ultima: Mutex::default(),
                 atajos_ocupados: Mutex::default(),
