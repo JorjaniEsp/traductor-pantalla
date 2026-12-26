@@ -55,15 +55,20 @@ pub fn iniciar_captura(app: &AppHandle) {
 
 fn abrir_selectores(app: &AppHandle) -> Result<(), String> {
     let estado = app.state::<Estado>();
+    // Windows cierra las ventanas con un desvanecido que alcanza a salir en la captura.
+    // Por eso la tarjeta se excluye de la captura y se esconde después.
     if let Some(t) = app.get_webview_window("tarjeta") {
         if t.is_visible().unwrap_or(false) {
-            cerrar_tarjeta(app);
-            // Un par de cuadros para que no salga en la captura.
+            let _ = t.set_content_protected(true);
+            if !cfg!(windows) {
+                cerrar_tarjeta(app);
+            }
             thread::sleep(Duration::from_millis(60));
         }
     }
-
-    let capturas: Vec<_> = captura::capturar_monitores()?.into_iter().map(Arc::new).collect();
+    let capturas = captura::capturar_monitores();
+    cerrar_tarjeta(app);
+    let capturas: Vec<_> = capturas?.into_iter().map(Arc::new).collect();
     let version = estado.version.fetch_add(1, SeqCst) + 1;
     *estado.capturas.lock().unwrap() = capturas.clone();
 
@@ -203,6 +208,7 @@ pub fn abrir_junto_a(app: &AppHandle, zona: (f64, f64, f64, f64)) -> R<()> {
 
 fn colocar(app: &AppHandle, x: f64, y: f64, hacia_arriba: bool) -> R<()> {
     let v = tarjeta(app)?;
+    v.set_content_protected(false)?;
     let posicion = PhysicalPosition::new(x.round() as i32, y.round() as i32);
     let (.., escala) = area(app, x, y);
     *app.state::<Estado>().borde_inferior.lock().unwrap() =

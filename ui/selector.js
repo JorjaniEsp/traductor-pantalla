@@ -37,6 +37,7 @@ function pintar() {
   Object.assign(zona.style, { left: `${x1}px`, top: `${y1}px`, width: `${ancho}px`, height: `${alto}px` });
   zona.classList.toggle("angosta", ancho < 90);
   zona.classList.toggle("baja", alto < 90);
+  zona.classList.toggle("chica", Math.min(ancho, alto) < 60);
   if (gesto) return;
 
   // La barra va debajo; si no cabe, encima; y si tampoco, adentro.

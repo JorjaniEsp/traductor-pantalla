@@ -21,7 +21,7 @@ La app vive junto al reloj. Ahí están los ajustes, el inicio con Windows y la 
 
 1. En GitHub, abrí **Actions** y entrá a la última ejecución con check verde.
 2. En **Artifacts**, descargá `traductor-pantalla-windows` y descomprimilo.
-3. Poné el `.exe` en una carpeta fija y abrilo. Como no está firmado, Windows puede mostrar un aviso.
+3. Poné el `.exe` en una carpeta fija y abrilo desde ahí, no desde el zip. Como no está firmado, Windows puede mostrar un aviso.
 
 ### Compilarlo
 

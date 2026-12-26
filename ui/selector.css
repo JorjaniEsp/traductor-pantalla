@@ -46,6 +46,14 @@ body { cursor: crosshair; }
 [data-lado=se]::before { right: 9px; bottom: 9px; border-width: 0 6px 6px 0; }
 .angosta [data-lado=n], .angosta [data-lado=s], .baja [data-lado=e], .baja [data-lado=o] { display: none; }
 
+/* En una sola línea de texto, tiradores más finos para no taparla. */
+.chica [data-lado=n]::before, .chica [data-lado=s]::before { top: 12px; height: 4px; left: 4px; width: 20px; }
+.chica [data-lado=e]::before, .chica [data-lado=o]::before { left: 12px; width: 4px; top: 4px; height: 20px; }
+.chica [data-lado=no]::before { left: 10px; top: 10px; width: 12px; height: 12px; border-width: 4px 0 0 4px; }
+.chica [data-lado=ne]::before { right: 10px; top: 10px; width: 12px; height: 12px; border-width: 4px 4px 0 0; }
+.chica [data-lado=so]::before { left: 10px; bottom: 10px; width: 12px; height: 12px; border-width: 0 0 4px 4px; }
+.chica [data-lado=se]::before { right: 10px; bottom: 10px; width: 12px; height: 12px; border-width: 0 4px 4px 0; }
+
 .trazando #zona i, .trazando #barra { display: none; }
 
 #barra {
